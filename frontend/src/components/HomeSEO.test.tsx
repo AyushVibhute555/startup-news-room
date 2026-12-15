@@ -29,6 +29,9 @@ describe("HomeSEO", () => {
     const schema = JSON.parse(jsonLd) as {
       "@graph": { "@type": string; itemListElement?: { position: number; url: string }[] }[];
     };
+    expect(schema["@graph"].map((item) => item["@type"])).toEqual(
+      expect.arrayContaining(["NewsMediaOrganization", "WebSite", "CollectionPage", "ItemList"]),
+    );
     const itemList = schema["@graph"].find((item) => item["@type"] === "ItemList");
 
     expect(itemList?.itemListElement).toHaveLength(10);
@@ -37,5 +40,27 @@ describe("HomeSEO", () => {
       url: "https://startupnewsroom.in/news/story-12",
     });
     expect(itemList?.itemListElement?.[9]?.position).toBe(10);
+  });
+
+  it("keeps the publisher and website schema when no articles have loaded", () => {
+    const html = renderToString(
+      <HelmetProvider>
+        <HomeSEO />
+      </HelmetProvider>,
+    );
+    const jsonLd = html.match(
+      /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/,
+    )?.[1];
+    if (!jsonLd) throw new Error("Homepage JSON-LD script was not rendered");
+
+    const schema = JSON.parse(jsonLd) as {
+      "@graph": { "@type": string }[];
+    };
+
+    expect(schema["@graph"].map((item) => item["@type"])).toEqual([
+      "NewsMediaOrganization",
+      "WebSite",
+      "CollectionPage",
+    ]);
   });
 });

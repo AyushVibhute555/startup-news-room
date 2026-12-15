@@ -3,6 +3,8 @@ export interface StorySeoData {
   title: string;
   summary: string;
   imageUrl: string;
+  publishedAt?: string;
+  author?: string;
 }
 
 function escapeHtml(value: string): string {
@@ -14,6 +16,19 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function replaceHeadTag(html: string, pattern: RegExp, tag: string): string {
+  const withoutExisting = html.replace(pattern, "");
+  return withoutExisting.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
+function metaPattern(attribute: "name" | "property", value: string): RegExp {
+  return new RegExp(`<meta\\b(?=[^>]*\\b${attribute}=["']${escapeRegExp(value)}["'])[^>]*>`, "gi");
+}
+
 export function injectStorySeoHtml(html: string, story: StorySeoData, siteUrl: string): string {
   const title = `${story.title} | Startup News Room`;
   const pageUrl = `${siteUrl.replace(/\/+$/, "")}/news/${encodeURIComponent(story.slug)}`;
@@ -21,34 +36,113 @@ export function injectStorySeoHtml(html: string, story: StorySeoData, siteUrl: s
   const safeSummary = escapeHtml(story.summary);
   const safeImageUrl = escapeHtml(story.imageUrl);
   const safePageUrl = escapeHtml(pageUrl);
+  const safeSiteUrl = escapeHtml(siteUrl.replace(/\/+$/, ""));
 
   const titleTag = /<title\b[^>]*>[\s\S]*?<\/title>/i;
-  let result = html.replace(titleTag, `<title>${safeTitle}</title>`);
-  if (!titleTag.test(html)) {
-    result = result.replace(/<\/head>/i, `<title>${safeTitle}</title>\n</head>`);
+  const result = titleTag.test(html)
+    ? html.replace(titleTag, `<title>${safeTitle}</title>`)
+    : html.replace(/<\/head>/i, `<title>${safeTitle}</title>\n</head>`);
+
+  const metadata = [
+    {
+      pattern: metaPattern("name", "description"),
+      tag: `<meta name="description" content="${safeSummary}" />`,
+    },
+    {
+      pattern: /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,
+      tag: `<link rel="canonical" href="${safePageUrl}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:type"),
+      tag: '<meta property="og:type" content="article" />',
+    },
+    {
+      pattern: metaPattern("property", "og:title"),
+      tag: `<meta property="og:title" content="${safeTitle}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:description"),
+      tag: `<meta property="og:description" content="${safeSummary}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:image"),
+      tag: `<meta property="og:image" content="${safeImageUrl}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:image:alt"),
+      tag: `<meta property="og:image:alt" content="${safeTitle}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:url"),
+      tag: `<meta property="og:url" content="${safePageUrl}" />`,
+    },
+    {
+      pattern: metaPattern("property", "og:site_name"),
+      tag: '<meta property="og:site_name" content="Startup News Room" />',
+    },
+    {
+      pattern: metaPattern("name", "twitter:card"),
+      tag: '<meta name="twitter:card" content="summary_large_image" />',
+    },
+    {
+      pattern: metaPattern("name", "twitter:title"),
+      tag: `<meta name="twitter:title" content="${safeTitle}" />`,
+    },
+    {
+      pattern: metaPattern("name", "twitter:description"),
+      tag: `<meta name="twitter:description" content="${safeSummary}" />`,
+    },
+    {
+      pattern: metaPattern("name", "twitter:image"),
+      tag: `<meta name="twitter:image" content="${safeImageUrl}" />`,
+    },
+  ];
+
+  let updatedHtml = result;
+  for (const { pattern, tag } of metadata) {
+    updatedHtml = replaceHeadTag(updatedHtml, pattern, tag);
   }
 
-  const descriptionTag = `<meta name="description" content="${safeSummary}" />`;
-  const descriptionPattern = /<meta\s+name=["']description["'][^>]*>/i;
-  if (descriptionPattern.test(result)) {
-    result = result.replace(descriptionPattern, descriptionTag);
-  } else {
-    result = result.replace(/<\/head>/i, `${descriptionTag}\n</head>`);
-  }
+  const organizationId = `${safeSiteUrl}/#organization`;
+  const publishedAt =
+    story.publishedAt && !Number.isNaN(Date.parse(story.publishedAt))
+      ? story.publishedAt
+      : undefined;
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NewsMediaOrganization",
+        "@id": organizationId,
+        name: "Startup News Room",
+        url: `${safeSiteUrl}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${safeSiteUrl}/startup_news_room_logo.jpg`,
+        },
+        sameAs: ["https://www.linkedin.com/company/startup-news-room/"],
+      },
+      {
+        "@type": "NewsArticle",
+        "@id": `${safePageUrl}#article`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": safePageUrl },
+        headline: story.title,
+        description: story.summary,
+        image: [story.imageUrl],
+        ...(publishedAt ? { datePublished: publishedAt } : {}),
+        author: {
+          "@type": "Organization",
+          name: story.author || "SNR Desk",
+        },
+        publisher: { "@id": organizationId },
+      },
+    ],
+  };
+  const safeStructuredData = JSON.stringify(articleSchema).replace(/</g, "\\u003c");
+  const schemaTag = `<script type="application/ld+json">${safeStructuredData}</script>`;
+  const schemaPattern =
+    /<script\b(?=[^>]*\btype=["']application\/ld\+json["'])[^>]*>[\s\S]*?<\/script>/gi;
+  updatedHtml = replaceHeadTag(updatedHtml, schemaPattern, schemaTag);
 
-  const socialTags = [
-    `<link rel="canonical" href="${safePageUrl}" />`,
-    '<meta property="og:type" content="article" />',
-    `<meta property="og:title" content="${safeTitle}" />`,
-    `<meta property="og:description" content="${safeSummary}" />`,
-    `<meta property="og:image" content="${safeImageUrl}" />`,
-    `<meta property="og:url" content="${safePageUrl}" />`,
-    '<meta property="og:site_name" content="Startup News Room" />',
-    '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${safeTitle}" />`,
-    `<meta name="twitter:description" content="${safeSummary}" />`,
-    `<meta name="twitter:image" content="${safeImageUrl}" />`,
-  ].join("\n");
-
-  return result.replace(/<\/head>/i, `${socialTags}\n</head>`);
+  return updatedHtml;
 }

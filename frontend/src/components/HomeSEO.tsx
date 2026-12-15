@@ -6,6 +6,9 @@ const pageTitle = "Startup News Room | Indian Startup & Tech News";
 const pageDescription =
   "Read breaking Indian startup news, venture capital funding deals, founder stories, and tech trends daily on Startup Newsroom.";
 const logoUrl = `${SITE_URL}/startup_news_room_logo.jpg`;
+const organizationId = `${SITE_URL}/#organization`;
+const websiteId = `${SITE_URL}/#website`;
+const webpageId = `${SITE_URL}/#webpage`;
 
 type HomeSEOProps = {
   latestArticles?: Pick<Story, "slug" | "title" | "publishedAt">[];
@@ -18,14 +21,61 @@ export function HomeSEO({ latestArticles = [] }: HomeSEOProps) {
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@graph":
-      articles.length > 0
+    "@graph": [
+      {
+        "@type": "NewsMediaOrganization",
+        "@id": organizationId,
+        name: "Startup News Room",
+        alternateName: ["Startup Newsroom", "StartupNewsroom.in"],
+        url: `${SITE_URL}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: logoUrl,
+          width: 750,
+          height: 400,
+        },
+        description:
+          "Daily startup news, funding coverage and technology updates from Bengaluru, India.",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Bengaluru",
+          addressRegion: "Karnataka",
+          addressCountry: "IN",
+        },
+        sameAs: ["https://www.linkedin.com/company/startup-news-room/"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        url: `${SITE_URL}/`,
+        name: "Startup News Room",
+        publisher: { "@id": organizationId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": webpageId,
+        url: `${SITE_URL}/`,
+        name: pageTitle,
+        isPartOf: { "@id": websiteId },
+        about: { "@id": organizationId },
+        description: pageDescription,
+        inLanguage: "en-IN",
+      },
+      ...(articles.length > 0
         ? [
             {
               "@type": "ItemList",
               "@id": `${SITE_URL}/#latest-stories`,
               name: "Latest Startup News",
-              isPartOf: { "@id": `${SITE_URL}/#webpage` },
+              isPartOf: { "@id": webpageId },
               itemListElement: articles.map((article, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
@@ -34,7 +84,8 @@ export function HomeSEO({ latestArticles = [] }: HomeSEOProps) {
               })),
             },
           ]
-        : [],
+        : []),
+    ],
   };
   const safeStructuredData = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 

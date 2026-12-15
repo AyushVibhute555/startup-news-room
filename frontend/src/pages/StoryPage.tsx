@@ -108,12 +108,11 @@ export function StoryPage({ story }: { story: Story }) {
     headline: story.title,
     image: [story.imageUrl],
     datePublished: story.publishedAt,
-    dateModified: story.publishedAt,
     author: [{ "@type": "Organization", name: story.author || "SNR Desk" }],
     publisher: {
       "@type": "Organization",
       name: "Startup News Room",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.jpg` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/startup_news_room_logo.jpg` },
     },
     description: story.summary,
   };

@@ -34,7 +34,7 @@ describe("story metadata function", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       if (String(input).endsWith("/index.html")) {
         return new Response(
-          '<!doctype html><html><head><title>Startup News Room</title><meta name="description" content="Default" /></head><body><div id="root"></div></body></html>',
+          '<!doctype html><html><head><title>Startup News Room</title><meta data-rh="true" name="description" content="Homepage description" /><link data-rh="true" rel="canonical" href="https://startupnewsroom.in/" /><meta data-rh="true" property="og:description" content="Homepage description" /><script data-rh="true" type="application/ld+json">{"@type":"CollectionPage"}</script></head><body><div id="root"></div></body></html>',
           { status: 200 },
         );
       }
@@ -46,6 +46,7 @@ describe("story metadata function", () => {
             title: "Company raises $10M",
             summary: "A funding round closes.",
             imageUrl: "https://images.example.com/story.jpg",
+            publishedAt: "2026-11-18T12:00:00.000Z",
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -59,7 +60,15 @@ describe("story metadata function", () => {
 
     expect(response.status).toBe(200);
     expect(html).toContain("<title>Company raises $10M | Startup News Room</title>");
+    expect(html).toContain('<meta name="description" content="A funding round closes." />');
+    expect(html).not.toContain("Homepage description");
     expect(html).toContain('<meta property="og:description" content="A funding round closes." />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://startupnewsroom.in/news/company-raises-10m" />',
+    );
+    expect(html).not.toContain('"@type":"CollectionPage"');
+    expect(html).toContain('"@type":"NewsArticle"');
+    expect(html.match(/<meta name="description"/g)).toHaveLength(1);
     expect(html).toContain(
       '<meta property="og:image" content="https://images.example.com/story.jpg" />',
     );
