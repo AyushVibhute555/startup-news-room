@@ -3,6 +3,14 @@ import i18n from "./index";
 import { formatCategorySlug, getCategoryLabel } from "./categoryLabel";
 
 describe("formatCategorySlug", () => {
+  it("loads the English interface strings used across the site", () => {
+    const english = i18n.getFixedT("en");
+    expect(english("header.live")).toBe("Live");
+    expect(english("nav.all")).toBe("All");
+    expect(english("home.topStories")).toBe("Top stories");
+    expect(english("time.hoursAgo", { count: 2 })).toBe("2h ago");
+  });
+
   it("formats hyphenated slugs and preserves common acronyms", () => {
     expect(formatCategorySlug("ipo-markets")).toBe("IPO Markets");
   });
