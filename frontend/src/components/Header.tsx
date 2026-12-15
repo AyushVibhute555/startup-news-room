@@ -9,7 +9,6 @@ import { SearchOverlay } from "@/components/SearchOverlay";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatLongDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useApi } from "@/lib/use-api";
 import { getCategories } from "@/lib/api"; // 👈 Correct import
 import { getCategoryLabel } from "@/i18n/categoryLabel";
@@ -202,16 +201,6 @@ export function Header() {
               </Dialog.Root>
             </div>
           </Container>
-
-          {/* HORIZONTAL LANGUAGE BAR */}
-          <div className="border-t border-[rgba(16,19,18,0.06)] bg-[#F2F4F3]">
-            <Container className="flex h-9 items-center justify-start gap-4">
-              <span className="hidden text-[11px] font-bold uppercase tracking-wider text-[#565C5A] sm:inline">
-                {t("header.changeLanguage")}:
-              </span>
-              <LanguageSwitcher />
-            </Container>
-          </div>
 
           <motion.div aria-hidden className="pointer-events-none absolute left-0 right-0 top-full h-6" style={{ background: "linear-gradient(to bottom, rgba(16, 19, 18, 0.10), transparent)", opacity: shadowOpacity }} />
         </motion.div>
