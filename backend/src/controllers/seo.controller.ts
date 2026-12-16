@@ -59,7 +59,7 @@ export const getRss: RequestHandler = async (req, res) => {
 <channel>
   <title>Startup News Room</title>
   <link>${escapeXml(baseUrl)}</link>
-  <description>Daily startup headlines, summarised and linked to the original source.</description>
+  <description>Daily startup headlines, summarised, Funding and linked to the original source.</description>
   <language>en</language>
   ${stories
             .map(
