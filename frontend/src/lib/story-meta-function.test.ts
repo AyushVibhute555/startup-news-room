@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServer } from "node:http";
-import handler, { GET } from "../../api/story-meta";
+import handler, { GET, injectStorySeoHtml } from "../../api/story-meta";
 
 async function withStoryMetaServer(test: (url: string) => Promise<void>) {
   const server = createServer((request, response) => {
@@ -27,6 +27,57 @@ describe("story metadata function", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
+  });
+
+  it("injects unique story metadata and structured data without local module imports", () => {
+    const html = injectStorySeoHtml(
+      `<html><head>
+        <title>Startup News Room</title>
+        <meta name="description" content="Homepage description" />
+        <link rel="canonical" href="https://startupnewsroom.in/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Homepage title" />
+        <meta property="og:description" content="Homepage description" />
+        <script type="application/ld+json">{"@type":"CollectionPage"}</script>
+      </head><body><div id="root"></div></body></html>`,
+      {
+        slug: "company-raises-10m",
+        title: "Company raises $10M",
+        summary: "A funding round closes.",
+        imageUrl: "https://images.example.com/story.jpg",
+        publishedAt: "2026-11-18T12:00:00.000Z",
+        author: "SNR Desk",
+      },
+      "https://startupnewsroom.in",
+    );
+
+    expect(html).toContain("<title>Company raises $10M | Startup News Room</title>");
+    expect(html).toContain('<meta name="description" content="A funding round closes." />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://startupnewsroom.in/news/company-raises-10m" />',
+    );
+    expect(html).toContain('"@type":"NewsArticle"');
+    expect(html).toContain('"datePublished":"2026-11-18T12:00:00.000Z"');
+    expect(html).not.toContain("Homepage description");
+    expect(html).not.toContain('"@type":"CollectionPage"');
+    expect(html.match(/<meta name="description"/g)).toHaveLength(1);
+  });
+
+  it("escapes untrusted story metadata before inserting it into HTML", () => {
+    const html = injectStorySeoHtml(
+      "<html><head></head><body></body></html>",
+      {
+        slug: "safe-slug",
+        title: '<script>alert("x")</script>',
+        summary: 'A "quoted" & detailed summary.',
+        imageUrl: "https://images.example.com/image.jpg?a=1&b=2",
+      },
+      "https://startupnewsroom.in",
+    );
+
+    expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
+    expect(html).toContain("A &quot;quoted&quot; &amp; detailed summary.");
+    expect(html).not.toContain("<script>alert");
   });
 
   it("returns the built SPA shell with server-rendered story metadata", async () => {
