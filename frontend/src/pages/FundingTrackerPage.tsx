@@ -6,6 +6,7 @@ import { ErrorState, EmptyState, GridSkeleton } from "@/components/States";
 import { StoryLink } from "@/components/StoryBits";
 import { useTranslation } from "react-i18next";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 export function FundingTrackerPage() {
     const { t } = useTranslation();
@@ -57,7 +58,7 @@ export function FundingTrackerPage() {
 
                                         {/* Sector (Uses the Category) */}
                                         <td className="px-5 py-4 text-muted-foreground capitalize">
-                                            {getCategoryLabel(story.categories[0] ?? "news", t)}
+                                            {getCategoryLabel(getPrimaryCategorySlug(story), t)}
                                         </td>
 
                                         {/* Funding Amount (Prefers INR, falls back to USD, then Undisclosed) */}

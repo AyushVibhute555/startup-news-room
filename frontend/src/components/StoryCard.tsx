@@ -6,6 +6,7 @@ import { TranslatedHighlightedText } from "@/components/TranslatedHighlightedTex
 import { cn } from "@/lib/utils";
 import type { Story } from "@/types/story";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 export function StoryCard({
   story,
@@ -18,8 +19,7 @@ export function StoryCard({
 }) {
   const { t } = useTranslation();
 
-  // 👇 SAFE FALLBACK: Reads categories[0], or old category, or defaults to "news"
-  const primaryCategory = (story as any).categories?.[0] || (story as any).category || "news";
+  const primaryCategory = getPrimaryCategorySlug(story);
 
   return (
     <article className={cn("group relative flex h-full min-w-0 flex-col", className)}>

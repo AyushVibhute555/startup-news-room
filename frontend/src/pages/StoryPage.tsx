@@ -22,6 +22,7 @@ import type { Story } from "@/types/story";
 import { TranslatedHighlightedText } from "@/components/TranslatedHighlightedText";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
 import { SITE_URL } from "@/lib/site";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 const shareBtn =
   "inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border transition-colors duration-200 hover:border-foreground hover:text-signal";
@@ -98,8 +99,7 @@ export function StoryPage({ story }: { story: Story }) {
     document.title = `${story.title} | Startup News Room`;
   }, [story.title]);
 
-  // 👇 SAFE CATEGORY FALLBACK 👇
-  const primaryCategory = (story as any).categories?.[0] || (story as any).category || "news";
+  const primaryCategory = getPrimaryCategorySlug(story);
 
   const pageUrl = `${SITE_URL}/news/${story.slug}`;
   const jsonLd = {
@@ -149,10 +149,13 @@ export function StoryPage({ story }: { story: Story }) {
                 </li>
                 <li aria-hidden>/</li>
                 <li>
-                  {/* 👇 Using safe primaryCategory */}
-                  <Link to={`/category/${primaryCategory}`} className="hover:text-signal">
-                    {getCategoryLabel(primaryCategory, t)}
-                  </Link>
+                  {primaryCategory ? (
+                    <Link to={`/category/${primaryCategory}`} className="hover:text-signal">
+                      {getCategoryLabel(primaryCategory, t)}
+                    </Link>
+                  ) : (
+                    <span>{getCategoryLabel(undefined, t)}</span>
+                  )}
                 </li>
               </ol>
             </nav>

@@ -22,6 +22,7 @@ import { formatTimeShort } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import type { Story } from "@/types/story";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 function LeadStory({ story }: { story: Story }) {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ function LeadStory({ story }: { story: Story }) {
   });
 
   // Safe fallback for categories
-  const primaryCategory = story.categories?.[0] || "news";
+  const primaryCategory = getPrimaryCategorySlug(story);
 
   return (
     <article className="group relative flex flex-col">

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useApi } from "@/lib/use-api";
 import { getCategories } from "@/lib/api"; // 👈 Correct import
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { normalizeCategorySlug } from "@/lib/story-category";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/startup-news-room/";
 export const INSTAGRAM_URL = "https://www.instagram.com/startupnewsroom";
@@ -82,7 +83,10 @@ export function Header() {
   const NAV = [
     { slug: "/", label: t("nav.all"), isCustom: true },
     { slug: "/latest", label: t("home.latestUpdates"), isCustom: true },
-    ...(liveCats?.map((c) => ({ slug: c.slug, label: c.name })) || []),
+    ...(liveCats?.flatMap((category) => {
+      const slug = normalizeCategorySlug(category.slug);
+      return slug ? [{ slug, label: category.name }] : [];
+    }) || []),
   ];
 
   const [hidden, setHidden] = useState(false);

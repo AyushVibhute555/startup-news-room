@@ -23,7 +23,7 @@ export function CategoryTag({
   breaking,
   className,
 }: {
-  slug: string;
+  slug: string | undefined;
   breaking?: boolean;
   className?: string;
 }) {

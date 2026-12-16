@@ -21,6 +21,11 @@ describe("formatCategorySlug", () => {
     expect(getCategoryLabel("ipo-markets", i18n.t, "ipo-markets")).toBe("IPOs & Markets");
   });
 
+  it("shows a safe label instead of exposing missing category values", () => {
+    expect(getCategoryLabel("undefined", i18n.t)).toBe("News");
+    expect(getCategoryLabel(undefined, i18n.t)).toBe("News");
+  });
+
   it("uses stable English labels for every built-in category", () => {
     const categorySlugs = [
       "funding",

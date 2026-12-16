@@ -3,6 +3,7 @@
 // backend and normalises its response into the shapes the pages expect.
 
 import type { Category, KeyFact, Paginated, Story } from "@/types/story";
+import { normalizeStoryCategories } from "@/lib/story-category";
 
 // ── Config ──────────────────────────────────────────────────────────────
 const API_URL = import.meta.env["VITE_API_URL"] ?? "http://localhost:4000/api/v1";
@@ -82,15 +83,9 @@ function adaptPaginated<T>(res: BackendPaginated<T>): Paginated<T> {
 }
 
 function adaptStory(story: Story): Story {
-  const legacyCategory = story.category;
   return {
     ...story,
-    categories:
-      Array.isArray(story.categories) && story.categories.length > 0
-        ? story.categories
-        : legacyCategory
-          ? [legacyCategory]
-          : [],
+    categories: normalizeStoryCategories(story),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { normalizeCategorySlug } from "@/lib/story-category";
 
 const ACRONYMS: Record<string, string> = {
   ai: "AI",
@@ -26,14 +27,26 @@ export function formatCategorySlug(slug: string): string {
     .join(" ");
 }
 
-export function getCategoryLabel(slug: string, t: TFunction, name?: string): string {
+export function getCategoryLabel(
+  slug: string | null | undefined,
+  t: TFunction,
+  name?: string,
+): string {
+  const safeSlug = normalizeCategorySlug(slug);
   const normalizedName = name?.trim();
-  const fallbackName =
-    normalizedName && normalizedName.toLowerCase().replace(/\s+/g, "-") !== slug.toLowerCase()
+  const safeName =
+    normalizedName && !["undefined", "null", "none"].includes(normalizedName.toLowerCase())
       ? normalizedName
-      : formatCategorySlug(slug);
+      : undefined;
+  const fallbackName = safeSlug
+    ? safeName && safeName.toLowerCase().replace(/\s+/g, "-") !== safeSlug
+      ? safeName
+      : formatCategorySlug(safeSlug)
+    : safeName || "News";
 
-  return t(`categories.${slug}`, {
-    defaultValue: fallbackName,
-  });
+  return safeSlug
+    ? t(`categories.${safeSlug}`, {
+        defaultValue: fallbackName,
+      })
+    : fallbackName;
 }

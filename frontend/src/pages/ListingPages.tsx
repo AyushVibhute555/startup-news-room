@@ -14,6 +14,7 @@ import { useApi } from "@/lib/use-api";
 import { categories } from "@/data/categories";
 import type { Category, Story } from "@/types/story";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 // 👇 Bulletproof StoryGrid that prevents React crashes
 function StoryGrid({ stories }: { stories: Story[] }) {
@@ -209,8 +210,7 @@ export function ArchivePage() {
               </h2>
               <ul>
                 {list.map((s, idx) => {
-                  // Safe fallback for categories
-                  const primaryCategory = (s as any).categories?.[0] || (s as any).category || "news";
+                  const primaryCategory = getPrimaryCategorySlug(s);
 
                   return (
                     <li
@@ -235,7 +235,7 @@ export function ArchivePage() {
                         <StoryMeta story={s} className="mt-1" />
                       </div>
                       <span className="hidden pt-1.5 text-xs font-label uppercase tracking-wide text-muted-foreground sm:inline-flex">
-                        {t(`categories.${primaryCategory}`)}
+                        {getCategoryLabel(primaryCategory, t)}
                       </span>
                     </li>
                   );

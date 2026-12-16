@@ -45,6 +45,16 @@ describe("tokenizeHighlights", () => {
     expect(tokens.map((t) => t.text).join("")).toBe(text);
   });
 
+  it("keeps headline percentages and complete currency units highlighted", () => {
+    const text = "PayU India makes up 71% of Prosus' $5.1 billion unlisted India portfolio";
+    const tokens = tokenizeHighlights(text);
+    const highlighted = tokens.filter((token) => token.isHighlighted).map((token) => token.text);
+
+    expect(highlighted).toContain("71%");
+    expect(highlighted).toContain("$5.1 billion");
+    expect(tokens.map((token) => token.text).join("")).toBe(text);
+  });
+
   it("highlights multiplier expressions (3x)", () => {
     const text = "Paystream reports 3x surge in cross-border volume";
     const tokens = tokenizeHighlights(text);

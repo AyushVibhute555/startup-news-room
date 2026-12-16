@@ -5,6 +5,7 @@ import { TranslatedHighlightedText } from "@/components/TranslatedHighlightedTex
 import { cn } from "@/lib/utils";
 import type { Story } from "@/types/story";
 import { getCategoryLabel } from "@/i18n/categoryLabel";
+import { getPrimaryCategorySlug } from "@/lib/story-category";
 
 interface StoryRowProps {
   story: Story;
@@ -15,8 +16,7 @@ interface StoryRowProps {
 export function StoryRow({ story, className, hasBorder = true }: StoryRowProps) {
   const { t } = useTranslation();
 
-  // 👇 SAFE FALLBACK
-  const primaryCategory = (story as any).categories?.[0] || (story as any).category || "news";
+  const primaryCategory = getPrimaryCategorySlug(story);
 
   return (
     <article

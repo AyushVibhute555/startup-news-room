@@ -1,13 +1,11 @@
 import { useMemo } from "react";
+import { tokenizeHighlights } from "@/lib/highlight";
 
 interface HighlightedTextProps {
   text: string;
-  className?: string;
-  highlightClassName?: string;
+  className?: string | undefined;
+  highlightClassName?: string | undefined;
 }
-
-// Matches: $100M, $100 million, ₹100 Cr, 100 million, Series A, IPO, etc.
-const HIGHLIGHT_REGEX = /((?:\$|€|£|₹|¥)\s?\d+(?:\.\d+)?(?:\s?(?:million|billion|thousand|crore|lakh|m|b|k))?\b|\b\d+(?:\.\d+)?\s?(?:million|billion|thousand|crore|lakh|m|b|k)\b|\b(?:Series\s[A-Z]|Seed|IPO|Unicorn)\b)/gi;
 
 export function HighlightedText({
   text,
@@ -16,16 +14,15 @@ export function HighlightedText({
 }: HighlightedTextProps) {
   const parts = useMemo(() => {
     if (!text) return [];
-    const split = text.split(HIGHLIGHT_REGEX);
-    return split.map((part, index) => {
-      if (index % 2 !== 0 && part) {
+    return tokenizeHighlights(text).map((token, index) => {
+      if (token.isHighlighted) {
         return (
           <span key={index} className={highlightClassName}>
-            {part}
+            {token.text}
           </span>
         );
       }
-      return <span key={index}>{part}</span>;
+      return <span key={index}>{token.text}</span>;
     });
   }, [text, highlightClassName]);
 
