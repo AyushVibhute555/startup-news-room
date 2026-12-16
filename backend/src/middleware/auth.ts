@@ -3,6 +3,8 @@ import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../services/auth.service.js';
 import { User, type Role } from '../models/User.js';
 
+//middleware to require authentication for certain routes
+
 export const requireAuth: RequestHandler = async (req, _res, next) => {
     try {
         const header = req.headers.authorization ?? '';
